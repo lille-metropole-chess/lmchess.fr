@@ -1,6 +1,6 @@
 ---
 import { Image } from 'astro:assets';
-import { getCollection } from 'astro:content';
+import { getCollection, getEntry } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import { resolveAsset } from '../lib/images';
 import { tournamentDateValue } from '../lib/dates';
@@ -35,6 +35,30 @@ const tourTournaments = currentTour
       }))
       .sort((a, b) => tournamentDateValue(a.date) - tournamentDateValue(b.date))
   : [];
+
+// A couple of tournaments that deserve a nod on the homepage even outside
+// their own section: the one-off binôme mixte event, and its Chess Tour
+// cousin in the same spirit.
+const spotlightCopy: Record<string, string> = {
+  'deux-couronnes-26-27':
+    "Un format inédit en binôme mixte, un samedi après-midi au cœur de Lille.",
+  'paire-de-fous-26-27':
+    'Le tournoi en binôme du Chess Tour, le week-end du 9 et 10 janvier.',
+};
+const spotlightTournaments = (
+  await Promise.all(Object.keys(spotlightCopy).map((id) => getEntry('tournaments', id)))
+)
+  .filter((t) => t !== undefined)
+  .map((t) => ({
+    id: t.id,
+    name: t.data.name,
+    date: t.data.date,
+    poster: resolveAsset(t.data.poster),
+    href: t.data.tourEditionSlug
+      ? `/chess-tours/${t.data.tourEditionSlug}/${t.id}`
+      : `/tournaments/${t.id}`,
+    teaser: spotlightCopy[t.id],
+  }));
 
 const partners = await getCollection('partners');
 
@@ -127,6 +151,31 @@ const doors = [
               <span class="lp-poster-caption">
                 <span class="lp-poster-name">{t.name}</span>
                 {t.date && <span class="lp-poster-date">{t.date}</span>}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  {spotlightTournaments.length > 0 && (
+    <section class="lp-spotlight" aria-labelledby="lp-spotlight-title">
+      <h2 id="lp-spotlight-title" class="lp-section-title">À ne pas manquer</h2>
+      <ul class="lp-spotlight-list">
+        {spotlightTournaments.map((t) => (
+          <li>
+            <a class="lp-spotlight-card" href={t.href}>
+              {t.poster ? (
+                <Image class="lp-spotlight-img" src={t.poster} alt={`Affiche du tournoi ${t.name}`} width={360} loading="lazy" />
+              ) : (
+                <span class="lp-poster-fallback">{t.name}</span>
+              )}
+              <span class="lp-spotlight-body">
+                <span class="lp-spotlight-name">{t.name}</span>
+                {t.date && <span class="lp-poster-date">{t.date}</span>}
+                <span class="lp-news-excerpt">{t.teaser}</span>
+                <span class="lp-news-arrow" aria-hidden="true">→</span>
               </span>
             </a>
           </li>

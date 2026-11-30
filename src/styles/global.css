@@ -1567,6 +1567,71 @@ html {
 	font-size: 0.85rem;
 }
 
+/* --- 4bis. Clins d'œil (tournois hors rail) ------------------------------ */
+
+.lp-spotlight {
+	margin-bottom: clamp(56px, 8vw, 96px);
+}
+
+.lp-spotlight-list {
+	list-style: none;
+	margin: 24px 0 0;
+	padding: 0;
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 24px;
+}
+
+.lp-spotlight-card {
+	display: flex;
+	gap: 20px;
+	align-items: flex-start;
+	height: 100%;
+	padding: 20px;
+	border: 1px solid rgba(0,0,0,.12);
+	border-radius: 8px;
+	color: #111;
+	text-decoration: none;
+	transition: background .15s ease, border-color .15s ease;
+}
+
+.lp-spotlight-card:hover,
+.lp-spotlight-card:focus-visible {
+	background: #faf6f5;
+	border-color: rgba(0,0,0,.2);
+}
+
+.lp-spotlight-card:focus-visible {
+	outline: 2px solid #b8382b;
+	outline-offset: 2px;
+}
+
+.lp-spotlight-img {
+	flex: 0 0 clamp(88px, 18vw, 120px);
+	width: clamp(88px, 18vw, 120px);
+	height: auto;
+	border-radius: 6px;
+}
+
+.lp-spotlight-body {
+	display: flex;
+	flex-direction: column;
+	flex-grow: 1;
+}
+
+.lp-spotlight-name {
+	font-family: 'Playfair Display', Georgia, serif;
+	font-weight: 700;
+	font-size: 1.1rem;
+	line-height: 1.3;
+}
+
+@media (max-width: 600px) {
+	.lp-spotlight-list {
+		grid-template-columns: 1fr;
+	}
+}
+
 /* --- 5. Actualités (cartes) ----------------------------------------------- */
 
 .lp-news {
