@@ -75,6 +75,9 @@ const tournaments = defineCollection({
     keyInfo: z.array(keyInfoSchema).default([]),
     accommodations: z.array(hotelSchema).default([]),
     ffeResultsUrl: z.string().optional(),
+    // FFE tournament number ("Ref" in FicheTournoi.aspx?Ref=…). Keystatic or
+    // a hand-written YAML number both land here as a string.
+    ffeId: z.union([z.string(), z.number()]).transform(String).optional(),
     winnerPhotos: z.array(z.string()).default([]),
   }),
 });

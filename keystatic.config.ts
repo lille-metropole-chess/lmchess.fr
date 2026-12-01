@@ -100,6 +100,11 @@ export default config({
             itemLabel: (props) => props.fields.name.value || 'Hôtel',
           }
         ),
+        ffeId: fields.text({
+          label: 'Numéro du tournoi FFE',
+          description:
+            "Le nombre après « Ref= » dans l'adresse de la fiche du tournoi sur echecs.asso.fr. Inutile si le lien résultats FFE est déjà rempli.",
+        }),
         ffeResultsUrl: fields.text({ label: 'Lien résultats FFE' }),
         winnerPhotos: fields.array(
           fields.image({

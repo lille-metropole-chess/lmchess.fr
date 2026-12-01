@@ -1188,6 +1188,18 @@ time.blog-date {
 	margin-bottom: 24px;
 }
 
+.tournament-ffe {
+	margin: -12px 0 24px;
+	text-align: center;
+	font-size: 0.95rem;
+	font-weight: 600;
+}
+
+.ffe-link:focus-visible {
+	outline: 2px solid #111;
+	outline-offset: 3px;
+}
+
 .tournament-poster {
 	max-width: 100%;
 	width: 600px;

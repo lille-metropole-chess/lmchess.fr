@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import { resolveAsset } from '../lib/images';
+import { ffeTournamentId, ffeTournamentUrl } from '../lib/ffe';
 
 interface Props {
   data: CollectionEntry<'tournaments'>['data'];
@@ -17,6 +18,8 @@ const winnerPhotos = data.winnerPhotos
   .map((photo) => resolveAsset(photo))
   .filter((photo) => photo !== undefined);
 const ranking = [...data.results].sort((a, b) => a.place - b.place);
+const ffeId = ffeTournamentId(data);
+const ffeResultsUrl = data.ffeResultsUrl?.trim();
 
 // Format score: 7.5 → "7½", 7.0 → "7", etc.
 function fmt(score: number): string {
@@ -38,6 +41,14 @@ function fmtDate(date: string): string {
     {data.date && fmtDate(data.date)}
     {data.date && data.rounds ? ' · ' : ''}
     {data.rounds ? `${data.rounds} rondes` : ''}
+  </p>
+)}
+
+{ffeId && (
+  <p class="tournament-ffe">
+    <a class="ffe-link" href={ffeTournamentUrl(ffeId)} target="_blank" rel="noopener">
+      Fiche du tournoi sur le site de la FFE<span class="sr-only"> (nouvel onglet)</span>
+    </a>
   </p>
 )}
 
@@ -94,8 +105,8 @@ function fmtDate(date: string): string {
 
 <section class="ranking-section">
   <h2 class="ranking-heading">Résultats</h2>
-  {data.ffeResultsUrl && (
-    <p><a class="ffe-link" href={data.ffeResultsUrl} target="_blank" rel="noopener">Voir les résultats sur le site de la FFE</a></p>
+  {ffeResultsUrl && (
+    <p><a class="ffe-link" href={ffeResultsUrl} target="_blank" rel="noopener">Voir les résultats sur le site de la FFE<span class="sr-only"> (nouvel onglet)</span></a></p>
   )}
   {hasResults ? (
     <div class="table-wrapper">
