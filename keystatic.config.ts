@@ -100,10 +100,17 @@ export default config({
             itemLabel: (props) => props.fields.name.value || 'Hôtel',
           }
         ),
-        ffeId: fields.text({
-          label: 'Numéro du tournoi FFE',
+        ffeUrl: fields.text({
+          label: 'Lien de la fiche FFE du tournoi',
           description:
-            "Le nombre après « Ref= » dans l'adresse de la fiche du tournoi sur echecs.asso.fr. Inutile si le lien résultats FFE est déjà rempli.",
+            "Copiez l'adresse de la fiche sur echecs.asso.fr, par exemple https://echecs.asso.fr/FicheTournoi.aspx?Ref=74551. Facultatif si le lien résultats FFE est déjà rempli.",
+          validation: {
+            isRequired: false,
+            pattern: {
+              regex: /^$|^\d+$|^https?:\/\/(www\.)?echecs\.asso\.fr\/FicheTournoi\.aspx\?(.*&)?Ref=\d+/i,
+              message: 'Collez un lien de fiche FFE (…/FicheTournoi.aspx?Ref=12345) ou le seul numéro.',
+            },
+          },
         }),
         ffeResultsUrl: fields.text({ label: 'Lien résultats FFE' }),
         winnerPhotos: fields.array(

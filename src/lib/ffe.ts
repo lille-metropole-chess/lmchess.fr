@@ -1,13 +1,17 @@
 /**
  * Links to a tournament on the FFE site (echecs.asso.fr).
  *
- * The FFE identifies a tournament by a number ("Ref"). It comes from the
- * `ffeId` field when the club filled it in, otherwise it is read from the
- * results link, e.g. ".../Resultats.aspx?URL=Tournois/Id/72496/72496&Action=Cl".
+ * The FFE identifies a tournament by a number ("Ref"). It is taken, in order:
+ * - from `ffeUrl`, the fiche link pasted in Keystatic, e.g.
+ *   "https://echecs.asso.fr/FicheTournoi.aspx?Ref=74551" (a bare number works too);
+ * - from the results link, e.g. ".../Resultats.aspx?URL=Tournois/Id/72496/72496&Action=Cl".
  */
-export function ffeTournamentId(data: { ffeId?: string; ffeResultsUrl?: string }): string | undefined {
-  const explicit = data.ffeId?.trim();
-  if (explicit && /^\d+$/.test(explicit)) return explicit;
+export function ffeTournamentId(data: { ffeUrl?: string; ffeResultsUrl?: string }): string | undefined {
+  const pasted = data.ffeUrl?.trim();
+  if (pasted) {
+    const id = /^\d+$/.test(pasted) ? pasted : pasted.match(/[?&]Ref=(\d+)/i)?.[1];
+    if (id) return id;
+  }
   return data.ffeResultsUrl?.match(/Tournois\/Id\/(\d+)/i)?.[1];
 }
 
