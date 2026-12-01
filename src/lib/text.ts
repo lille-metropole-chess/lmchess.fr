@@ -9,7 +9,11 @@ export function postExcerpt(body?: string): string {
 
   const plain = body
     .replace(/```[\s\S]*?```/g, ' ')
+    // Headings (often a repeat of the post title) never belong in a preview.
+    .replace(/^\s*#{1,6}\s.*$/gm, ' ')
     .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+    .replace(/!\[[^\]]*\]\[[^\]]*\]/g, ' ')
+    .replace(/^\s*\[[^\]]+\]:\s*\S.*$/gm, ' ')
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/[#>*_`~]/g, ' ')
     .replace(/\{%[\s\S]*?%\}/g, ' ')

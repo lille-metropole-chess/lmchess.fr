@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { sendContactMessage } from '../lib/contact';
+import { VENUE, venueStreetLine, sessionsShort } from '../lib/club';
 
 export const prerender = false;
 
@@ -45,7 +46,7 @@ const sent = Astro.url.searchParams.get('sent');
 			<dl class="contact-meta">
 				<div>
 					<dt>Adresse</dt>
-					<dd>Salle Camelot, 9 rue de la Halle 59000 LILLE</dd>
+					<dd>{VENUE.name}, {venueStreetLine}</dd>
 				</div>
 				<div>
 					<dt>Email</dt>
@@ -53,7 +54,7 @@ const sent = Astro.url.searchParams.get('sent');
 				</div>
 				<div>
 					<dt>Horaires</dt>
-					<dd>Lun 18h–22h · Sam 14h–18h</dd>
+					<dd>{sessionsShort}</dd>
 				</div>
 			</dl>
 		</div>
@@ -93,6 +94,6 @@ const sent = Astro.url.searchParams.get('sent');
 	</section>
 
     <div class="contact-map">
-        <iframe title="Carte : Lille Métropole Chess, Salle Camelot, 9 rue de la Halle, Lille" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2530.0661248633123!2d3.057602477129101!3d50.64446307162985!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x47c32a7f3592c48b%3A0xb32009410b035c8c!2sLille%20Metropole%20Chess!5e0!3m2!1sfr!2sfr!4v1786467556772!5m2!1sfr!2sfr" width="600" height="450" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        <iframe title={`Carte : Lille Métropole Chess, ${VENUE.name}, ${venueStreetLine}`} src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2530.0661248633123!2d3.057602477129101!3d50.64446307162985!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x47c32a7f3592c48b%3A0xb32009410b035c8c!2sLille%20Metropole%20Chess!5e0!3m2!1sfr!2sfr!4v1786467556772!5m2!1sfr!2sfr" width="600" height="450" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
     </div>
 </Layout>
