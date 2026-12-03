@@ -8,15 +8,34 @@ import ffeLogo from '../assets/img/ffe_logo.jpg';
 import hautsDeFranceLogo from '../assets/img/hautdefrance_logo.png';
 import departementNordLogo from '../assets/img/departement_nord_logo.jpg';
 import villeDeLilleLogo from '../assets/img/villedelille_logo.jpg';
+import { VENUE, SESSIONS, HELLOASSO, venueStreetLine } from '../lib/club';
 
 export interface Props {
 	title: string;
+	description?: string;
 }
 
-const { title } = Astro.props;
+const {
+	title,
+	description = "Lille Métropole Chess, club d'échecs à Lille depuis 2000 : séances le lundi soir et le samedi après-midi, tournois du Lille Métropole Chess Tour, équipes en interclubs.",
+} = Astro.props;
+
+// One entry per audience need. `match` lists every path that belongs to the
+// entry, so the tournament pages light up "Tournois & résultats".
+const navItems = [
+	{ href: '/inscription', label: 'Venir jouer', match: ['/inscription'] },
+	{ href: '/club', label: 'Le club', match: ['/club'] },
+	{ href: '/events', label: 'Tournois & résultats', match: ['/events', '/tournaments', '/chess-tours'] },
+	{ href: '/teams', label: 'Équipes', match: ['/teams'] },
+	{ href: '/posts', label: 'Blog', match: ['/posts'] },
+	{ href: '/contact', label: 'Contact', match: ['/contact'] },
+];
+
+const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const isActive = (match: string[]) => match.some((m) => path === m || path.startsWith(`${m}/`));
+const currentNav = navItems.map((item) => ({ ...item, active: isActive(item.match) }));
 
 const footerLogos = [
-	{ src: lmcLogo, alt: 'Lille Métropole Chess' },
 	{ src: ffeLogo, alt: 'Fédération Française des Échecs' },
 	{ src: hautsDeFranceLogo, alt: 'Région Hauts-de-France' },
 	{ src: departementNordLogo, alt: 'Département du Nord' },
@@ -28,57 +47,71 @@ const footerLogos = [
 <html lang="fr">
 	<head>
 		<meta charset="UTF-8" />
-		<meta name="description" content="Astro description">
+		<meta name="description" content={description}>
 		<meta name="viewport" content="width=device-width" />
-			<link rel="icon" type="image/jpeg" href={lmcLogo.src}>
-			<!-- <link rel="icon" type="image/svg+xml" href="/favicon.svg" /> -->
-			<link rel="preconnect" href="https://fonts.googleapis.com">
-			<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-			<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&family=Playfair+Display:wght@400;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
+		<link rel="icon" type="image/jpeg" href={lmcLogo.src}>
+		<link rel="preconnect" href="https://fonts.googleapis.com">
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+		<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&family=Playfair+Display:wght@700&family=Caveat:wght@600&display=swap" rel="stylesheet">
 		<meta name="generator" content={Astro.generator} />
 		<title>{title}</title>
-		
 	</head>
-		<body class="site">
-			<header class="site-header">
-				
-				<div class="site-brand">
-					<a class="site-logo" href="/"><Image class="hero-logo" src={lmcLogo} alt="" width={136} /></a>
-					<a class="site-logo" href="/">Lille Métropole Chess</a>
-				</div>
+	<body class="site">
+		<a class="skip-link" href="#contenu">Aller au contenu</a>
+		<header class="site-header">
+			<a class="site-brand" href="/" aria-current={path === '/' ? 'page' : undefined}>
+				<Image class="hero-logo" src={lmcLogo} alt="" width={136} />
+				<span class="site-logo">Lille Métropole Chess</span>
+			</a>
 
-				<nav class="main-nav">
-					<a href="/">Accueil</a>
-					<a href="/club">Le Club</a>
-					<a href="/events">Évènements</a>
-					<a href="/posts">Blog</a>
-					<a href="/contact">Contact</a>
-					<a href="https://www.helloasso.com/associations/lille-metropole-chess" target="_blank" rel="noopener noreferrer">Boutique</a>
-				</nav>
-				<details class="mobile-menu">
-					<summary>Menu</summary>
-					<nav>
-						<a href="/">Accueil</a>
-						<a href="/club">Le Club</a>
-						<a href="/events">Évènements</a>
-						<a href="/posts">Blog</a>
-						<a href="/contact">Contact</a>
-						<a href="https://www.helloasso.com/associations/lille-metropole-chess" target="_blank" rel="noopener noreferrer">Boutique</a>
-					</nav>
-				</details>
-			</header>
-			<main class="page">
-				<slot />
-			</main>
-
-			<footer class="site-footer">
-				<div class="footer-logos">
-					{footerLogos.map((logo) => (
-						<Image src={logo.src} alt={logo.alt} width={180} loading="lazy" />
+			<nav class="main-nav" aria-label="Navigation principale">
+				{currentNav.map((item) => (
+					<a href={item.href} aria-current={item.active ? 'page' : undefined}>{item.label}</a>
+				))}
+			</nav>
+			<details class="mobile-menu">
+				<summary>Menu</summary>
+				<nav aria-label="Navigation principale">
+					{currentNav.map((item) => (
+						<a href={item.href} aria-current={item.active ? 'page' : undefined}>{item.label}</a>
 					))}
+				</nav>
+			</details>
+		</header>
+		<main class="page" id="contenu">
+			<slot />
+		</main>
+
+		<footer class="site-footer">
+			<div class="footer-inner">
+				<div class="footer-club">
+					<p class="footer-name">Lille Métropole Chess</p>
+					<p>Club d'échecs à Lille depuis 2000</p>
 				</div>
-				<p>©Gia-Thuy Pham | Nicolas Seynaeve | LMC 2026</p>
-			</footer>
-			<Analytics />
-		</body>
+				<dl class="footer-facts">
+					<div>
+						<dt>Où</dt>
+						<dd>{VENUE.name}<br />{venueStreetLine}</dd>
+					</div>
+					<div>
+						<dt>Quand</dt>
+						<dd>{SESSIONS.map((s, i) => <>{i > 0 && <br />}{`${s.day} ${s.hours}`}</>)}</dd>
+					</div>
+				</dl>
+				<ul class="footer-links">
+					<li><a href="/inscription#essayer">Première séance gratuite</a></li>
+					<li><a href="/contact">Nous écrire</a></li>
+					<li><a href="/partners">Nos partenaires</a></li>
+					<li><a href={HELLOASSO} target="_blank" rel="noopener noreferrer">Boutique et adhésion<span class="sr-only"> (HelloAsso, nouvel onglet)</span></a></li>
+				</ul>
+			</div>
+			<div class="footer-logos" aria-label="Avec le soutien de">
+				{footerLogos.map((logo) => (
+					<Image src={logo.src} alt={logo.alt} width={180} loading="lazy" />
+				))}
+			</div>
+			<p class="footer-credits">© Lille Métropole Chess 2026 · Site réalisé par Gia-Thuy Pham et Nicolas Seynaeve</p>
+		</footer>
+		<Analytics />
+	</body>
 </html>
