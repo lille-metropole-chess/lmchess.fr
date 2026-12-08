@@ -1,207 +1,216 @@
 ---
 import { Image } from 'astro:assets';
-import { getCollection, getEntry } from 'astro:content';
+import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import { resolveAsset } from '../lib/images';
 import { tournamentDateValue } from '../lib/dates';
 import { postExcerpt } from '../lib/text';
+import { boardMembers } from '../data/board';
+import { VENUE, MONDAY, ADHESION_URL as ADHESION } from '../lib/club';
 
 export const prerender = true;
 
-const HELLOASSO = 'https://www.helloasso.com/associations/lille-metropole-chess';
+const venueShort = `${VENUE.name}, ${VENUE.street}, ${VENUE.city}`;
+
+// The page is prerendered: "today" is the build date. A weekly rebuild keeps
+// the "prochain tournoi" honest.
+const today = new Date();
+today.setHours(0, 0, 0, 0);
+const now = today.getTime();
 
 const chessTours = await getCollection('chessTours');
 chessTours.sort((a, b) => b.id.localeCompare(a.id));
 const currentTour = chessTours[0];
 
-const latestPosts = (await getCollection('posts'))
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-  .slice(0, 3);
+const tournamentHref = (t: { id: string; data: { tourEditionSlug?: string } }) =>
+  t.data.tourEditionSlug
+    ? `/chess-tours/${t.data.tourEditionSlug}/${t.id}`
+    : `/tournaments/${t.id}`;
 
-const postDateFormatter = new Intl.DateTimeFormat('fr-FR', {
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-});
+const tournaments = (await getCollection('tournaments'))
+  .map((t) => ({ ...t, when: tournamentDateValue(t.data.date) }))
+  .sort((a, b) => a.when - b.when);
 
-// Posters carry this band. A tournament without one still shows up, by name.
-const tourTournaments = currentTour
-  ? (await getCollection('tournaments', (t) => t.data.tourEditionSlug === currentTour.id))
-      .map((t) => ({
-        id: t.id,
-        name: t.data.name,
-        date: t.data.date,
-        poster: resolveAsset(t.data.poster),
-      }))
-      .sort((a, b) => tournamentDateValue(a.date) - tournamentDateValue(b.date))
+const nextTournament = tournaments.find((t) => Number.isFinite(t.when) && t.when >= now);
+const lastPlayed = [...tournaments]
+  .reverse()
+  .find((t) => t.when < now && t.data.results.length > 0);
+const podium = lastPlayed
+  ? [...lastPlayed.data.results].sort((a, b) => a.place - b.place).slice(0, 3)
   : [];
 
-// A couple of tournaments that deserve a nod on the homepage even outside
-// their own section: the one-off binôme mixte event, and its Chess Tour
-// cousin in the same spirit.
-const spotlightCopy: Record<string, string> = {
-  'deux-couronnes-26-27':
-    "Un format inédit en binôme mixte, un samedi après-midi au cœur de Lille.",
-  'paire-de-fous-26-27':
-    'Le tournoi en binôme du Chess Tour, le week-end du 9 et 10 janvier.',
-};
-const spotlightTournaments = (
-  await Promise.all(Object.keys(spotlightCopy).map((id) => getEntry('tournaments', id)))
-)
-  .filter((t) => t !== undefined)
-  .map((t) => ({
-    id: t.id,
-    name: t.data.name,
-    date: t.data.date,
-    poster: resolveAsset(t.data.poster),
-    href: t.data.tourEditionSlug
-      ? `/chess-tours/${t.data.tourEditionSlug}/${t.id}`
-      : `/tournaments/${t.id}`,
-    teaser: spotlightCopy[t.id],
-  }));
+const tourTournaments = currentTour
+  ? tournaments.filter((t) => t.data.tourEditionSlug === currentTour.id)
+  : [];
 
 const partners = await getCollection('partners');
+const partnerLogos = partners
+  .map(({ data }) => ({ ...data, image: resolveAsset(data.logo) }))
+  .filter((p) => p.image);
 
-// Three doors, deliberately unequal: the beginner gets the most room, because
-// the beginner is the one who needs convincing.
-const doors = [
-  {
-    href: '/inscription',
-    label: "Je n'ai jamais joué en club",
-    body: "Vous connaissez les règles, ou même pas encore. Venez un lundi soir regarder, poser des questions, jouer une partie. Personne ne vous demandera votre niveau à l'entrée.",
-  },
-  {
-    href: '/events',
-    label: 'Je viens pour la compétition',
-    body: "Le club aligne des équipes en interclubs et organise cinq tournois par saison, du blitz à la partie longue. Les résultats et le calendrier sont tenus à jour ici.",
-  },
-  {
-    href: '/partners',
-    label: 'Je veux soutenir le club',
-    body: "Entreprises, commerces, institutions : le Lille Métropole Chess Tour cherche des partenaires, et rend visible ceux qui l'accompagnent tout au long de la saison.",
-  },
-];
+const latestPosts = (await getCollection('posts'))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 2);
+
+const dateFormatter = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+
+// The person who actually greets newcomers. Their face is the beginner's proof.
+const greeter = boardMembers.find((m) => /accueil/i.test(m.role));
+const greeterPhoto = greeter ? resolveAsset(`/img/CA/${greeter.photo}`) : undefined;
+
+// Content writes "12 Décembre 2026"; French months are lowercase.
+const frDate = (date?: string) =>
+  date?.replace(/(\d)\s+(\p{Lu}\p{Ll}+)/gu, (_, d, month) => `${d} ${month.toLowerCase()}`);
+
+const formatScore = (score: number) =>
+  Number.isInteger(score) ? String(score) : `${Math.floor(score)}½`;
 ---
 
-<Layout title="Lille Métropole Chess">
-  <section class="lp-hero">
-    <p class="lp-eyebrow">Club d'échecs à Lille, depuis 2000</p>
-    <h1 class="lp-hero-line">On joue le<br />lundi soir et le samedi après-midi.</h1>
-    <p class="lp-hero-lead">
-      Débutant complet ou joueur classé, la porte est la même. Vous pouvez venir
-      voir une séance avant de décider quoi que ce soit.
-    </p>
-    <p class="lp-hero-actions">
-      <a class="lp-btn" href="/contact">Venir nous voir</a>
-      <a class="lp-btn-quiet" href="/inscription">Comment s'inscrire</a>
-    </p>
-  </section>
+<Layout
+  title="Lille Métropole Chess · Club d'échecs à Lille"
+  description={`Club d'échecs à Lille depuis 2000. On joue le lundi soir et le samedi après-midi, ${VENUE.name}. Première séance gratuite, débutants bienvenus.`}
+>
+  <section class="lp-top" aria-labelledby="lp-title">
+    <h1 id="lp-title" class="lp-title">Un club d'échecs à Lille, ouvert le lundi soir et le samedi après-midi.</h1>
+    <nav class="lp-routes" aria-label="Aller directement à">
+      <a href="#door-compete">Tournois et résultats</a>
+      <a href="#door-support">Soutenir le club</a>
+    </nav>
 
-  <section class="lp-practical" aria-labelledby="lp-practical-title">
-    <h2 id="lp-practical-title" class="sr-only">Quand et où nous trouver</h2>
-    <div class="lp-practical-when">
-      <p class="lp-label">Quand</p>
-      <p class="lp-practical-value">Lundi 18h–22h</p>
-      <p class="lp-practical-value">Samedi 14h–18h</p>
-    </div>
-    <div class="lp-practical-where">
-      <p class="lp-label">Où</p>
-      <p class="lp-practical-value">Salle Camelot</p>
-      <p class="lp-practical-note">9 rue de la Halle, 59000 Lille</p>
-    </div>
-    <p class="lp-practical-link">
-      <a href="/inscription">Licences et adhésion</a>
-    </p>
-  </section>
-
-  <section class="lp-doors" aria-labelledby="lp-doors-title">
-    <h2 id="lp-doors-title" class="lp-section-title">Par où commencer</h2>
-    <ul class="lp-door-list">
-      {doors.map((door) => (
-        <li>
-          <a class="lp-door" href={door.href}>
-            <span class="lp-door-label">{door.label}</span>
-            <span class="lp-door-body">{door.body}</span>
-            <span class="lp-door-arrow" aria-hidden="true">→</span>
-          </a>
-        </li>
-      ))}
-    </ul>
-  </section>
-
-  {tourTournaments.length > 0 && currentTour && (
-    <section class="lp-tour" aria-labelledby="lp-tour-title">
-      <div class="lp-tour-head">
-        <h2 id="lp-tour-title" class="lp-section-title">Lille Métropole Chess Tour</h2>
-        <p class="lp-tour-lead">
-          Cinq tournois qui rythment la saison, du classique au format le plus
-          inattendu. Les résultats se cumulent dans un classement général.
+    <div class="lp-doors">
+      <article class="lp-door lp-door--first" aria-labelledby="door-first">
+        <h2 id="door-first" class="lp-door-title">Vous n'avez jamais joué en club&nbsp;?</h2>
+        <p class="lp-door-text">
+          Venez un lundi soir. On vous prête le matériel, on vous trouve un adversaire
+          à votre mesure, et personne ne vous demande votre niveau. La première séance est gratuite.
         </p>
-        <p><a class="lp-btn-quiet" href={`/chess-tours/${currentTour.id}`}>Voir l'édition en cours</a></p>
-      </div>
-      <ul class="lp-bleed lp-poster-rail">
-        {tourTournaments.map((t, i) => (
-          <li class={i % 2 === 0 ? 'lp-poster-low' : 'lp-poster-high'}>
-            <a href={`/chess-tours/${currentTour.id}/${t.id}`}>
-              {t.poster ? (
-                <Image src={t.poster} alt={`Affiche du tournoi ${t.name}`} width={520} loading="lazy" />
-              ) : (
-                <span class="lp-poster-fallback">{t.name}</span>
-              )}
-              <span class="lp-poster-caption">
-                <span class="lp-poster-name">{t.name}</span>
-                {t.date && <span class="lp-poster-date">{t.date}</span>}
-              </span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </section>
-  )}
+        <p class="lp-door-action">
+          <a class="lp-btn" href="/inscription#essayer">Venir essayer gratuitement</a>
+        </p>
+        <dl class="lp-door-facts">
+          <div><dt>Quand</dt><dd>{`${MONDAY.day} ${MONDAY.hours}`}</dd></div>
+          <div><dt>Où</dt><dd>{venueShort}</dd></div>
+        </dl>
+        <figure class="lp-photo">
+          <span class="lp-photo-note">Photo à venir : une soirée du lundi, salle Camelot, plusieurs tables et des visages.</span>
+        </figure>
+      </article>
 
-  {spotlightTournaments.length > 0 && (
-    <section class="lp-spotlight" aria-labelledby="lp-spotlight-title">
-      <h2 id="lp-spotlight-title" class="lp-section-title">À ne pas manquer</h2>
-      <ul class="lp-spotlight-list">
-        {spotlightTournaments.map((t) => (
-          <li>
-            <a class="lp-spotlight-card" href={t.href}>
-              {t.poster ? (
-                <Image class="lp-spotlight-img" src={t.poster} alt={`Affiche du tournoi ${t.name}`} width={360} loading="lazy" />
-              ) : (
-                <span class="lp-poster-fallback">{t.name}</span>
-              )}
-              <span class="lp-spotlight-body">
-                <span class="lp-spotlight-name">{t.name}</span>
-                {t.date && <span class="lp-poster-date">{t.date}</span>}
-                <span class="lp-news-excerpt">{t.teaser}</span>
-                <span class="lp-news-arrow" aria-hidden="true">→</span>
-              </span>
-            </a>
-          </li>
-        ))}
-      </ul>
+      <article class="lp-door lp-door--compete" aria-labelledby="door-compete">
+        <h2 id="door-compete" class="lp-door-title lp-door-title--small">Vous venez pour la compétition</h2>
+        {nextTournament ? (
+          <a class="lp-next" href={tournamentHref(nextTournament)}>
+            <span class="lp-mini-label">Prochain tournoi</span>
+            <span class="lp-next-name">{nextTournament.data.name}</span>
+            <span class="lp-next-date">{frDate(nextTournament.data.date)}</span>
+          </a>
+        ) : (
+          <p class="lp-door-text">La saison est terminée. Le calendrier de la prochaine arrive bientôt.</p>
+        )}
+        {lastPlayed && (
+          <div class="lp-podium">
+            <p class="lp-mini-label">Dernier podium, {lastPlayed.data.name}</p>
+            <ol class="lp-podium-list">
+              {podium.map((r) => (
+                <li>
+                  <span class="lp-podium-place">{r.place}</span>
+                  <span class="lp-podium-name">{r.name}</span>
+                  <span class="lp-podium-score">{formatScore(r.score)} pts</span>
+                </li>
+              ))}
+            </ol>
+            <a class="lp-link" href={tournamentHref(lastPlayed)}>Classement complet</a>
+          </div>
+        )}
+        {currentTour && (
+          <a class="lp-link" href={`/chess-tours/${currentTour.id}`}>Tous les tournois de la saison</a>
+        )}
+      </article>
+
+      <article class="lp-door lp-door--support" aria-labelledby="door-support">
+        <h2 id="door-support" class="lp-door-title lp-door-title--small">Vous voulez soutenir le club</h2>
+        <p class="lp-door-text">
+          Le Lille Métropole Chess Tour réunit {tourTournaments.length} tournois par saison
+          ouverts à tous. {partners.length} partenaires l'accompagnent déjà.
+        </p>
+        <ul class="lp-door-logos" aria-label="Quelques partenaires">
+          {partnerLogos.slice(0, 6).map((p) => (
+            <li><Image src={p.image!} alt={p.name} width={160} loading="lazy" /></li>
+          ))}
+        </ul>
+        <a class="lp-link" href="/partners">Devenir partenaire</a>
+      </article>
+    </div>
+  </section>
+
+  <section class="lp-visit" aria-labelledby="lp-visit-title">
+    <h2 id="lp-visit-title" class="lp-section-title">Votre première visite</h2>
+    <ol class="lp-steps">
+      <li>
+        <h3 class="lp-step-title">{`Vous arrivez un ${MONDAY.day.toLowerCase()}, à partir de ${MONDAY.hours.split('–')[0]}`}</h3>
+        <p>{VENUE.name}, {VENUE.street}. Vous pouvez simplement regarder avant de jouer.</p>
+      </li>
+      <li>
+        <h3 class="lp-step-title">Quelqu'un vous accueille</h3>
+        {greeter && (
+          <p class="lp-greeter">
+            {greeterPhoto && <Image class="lp-avatar" src={greeterPhoto} alt="" width={144} height={144} />}
+            <span>{greeter.firstName} s'occupe de l'accueil des nouveaux joueurs : présentation du club, et un premier adversaire pour jouer.</span>
+          </p>
+        )}
+      </li>
+      <li>
+        <h3 class="lp-step-title">Vous jouez, à votre rythme</h3>
+        <p>Une partie amicale, quelques conseils si vous en voulez. Vous décidez ensuite si vous revenez.</p>
+      </li>
+    </ol>
+    <p class="lp-visit-more">
+      Envie de rester&nbsp;? <a class="lp-link-inline" href="/inscription">Licences et adhésion</a> ·
+      <a class="lp-link-inline" href="/accueil/livret_accueil_LMC.pdf">Livret d'accueil (PDF)</a>
+    </p>
+  </section>
+
+  {currentTour && tourTournaments.length > 0 && (
+    <section class="lp-tour" aria-labelledby="lp-tour-title">
+      <div class="lp-section-head">
+        <h2 id="lp-tour-title" class="lp-section-title">Le Lille Métropole Chess Tour</h2>
+        <a class="lp-link" href={`/chess-tours/${currentTour.id}`}>Classement général</a>
+      </div>
+      <ol class="lp-tour-list">
+        {tourTournaments.map((t) => {
+          const poster = resolveAsset(t.data.poster);
+          const past = t.when < now;
+          return (
+            <li>
+              <a class="lp-tour-row" href={tournamentHref(t)}>
+                <span class="lp-tour-thumb">
+                  {poster && <Image src={poster} alt="" width={160} loading="lazy" />}
+                </span>
+                <span class="lp-tour-date">{frDate(t.data.date)}</span>
+                <span class="lp-tour-name">{t.data.name}</span>
+                <span class="lp-tour-status">{past ? (t.data.results.length > 0 ? 'Résultats' : 'Terminé') : 'À venir'}</span>
+                <svg class="lp-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" /></svg>
+              </a>
+            </li>
+          );
+        })}
+      </ol>
     </section>
   )}
 
   {latestPosts.length > 0 && (
     <section class="lp-news" aria-labelledby="lp-news-title">
-      <div class="lp-news-head">
-        <h2 id="lp-news-title" class="lp-section-title">Actualités du club</h2>
-        <a class="lp-btn-quiet" href="/posts">Tout le blog</a>
+      <div class="lp-section-head">
+        <h2 id="lp-news-title" class="lp-section-title">Au club</h2>
+        <a class="lp-link" href="/posts">Tout le blog</a>
       </div>
       <ul class="lp-news-list">
         {latestPosts.map((post) => (
           <li>
-            <a class="lp-news-card" href={`/posts/${post.id}`}>
-              <span class="lp-news-date">
-                <time datetime={post.data.date.toISOString()}>
-                  {postDateFormatter.format(post.data.date)}
-                </time>
-              </span>
-              <span class="lp-news-title-text">{post.data.title}</span>
+            <a class="lp-news-item" href={`/posts/${post.id}`}>
+              <time class="lp-news-date" datetime={post.data.date.toISOString()}>{dateFormatter.format(post.data.date)}</time>
+              <span class="lp-news-title">{post.data.title}</span>
               <span class="lp-news-excerpt">{postExcerpt(post.body)}</span>
-              <span class="lp-news-arrow" aria-hidden="true">→</span>
             </a>
           </li>
         ))}
@@ -209,45 +218,34 @@ const doors = [
     </section>
   )}
 
-  {partners.length > 0 && (
-    <section class="lp-bleed lp-partners" aria-labelledby="lp-partners-title">
-      <div class="lp-partners-inner">
-        <h2 id="lp-partners-title" class="lp-label">Ils soutiennent le club</h2>
-        <ul class="lp-partner-row">
-          {partners.map(({ data: partner }) => {
-            const logo = resolveAsset(partner.logo);
-            const inner = logo ? (
-              <Image src={logo} alt={partner.name} width={480} loading="lazy" />
-            ) : (
-              <span class="lp-partner-name">{partner.name}</span>
-            );
-            return (
-              <li>
-                {partner.url ? (
-                  <a class="lp-partner-card lp-partner-card--link" href={partner.url} target="_blank" rel="noopener noreferrer">
-                    {inner}
-                  </a>
-                ) : (
-                  <div class="lp-partner-card">{inner}</div>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-        <p><a class="lp-btn-quiet" href="/partners">Tous nos partenaires</a></p>
+  {partnerLogos.length > 0 && (
+    <section class="lp-partners" aria-labelledby="lp-partners-title">
+      <div class="lp-section-head">
+        <h2 id="lp-partners-title" class="lp-section-title">Ils soutiennent le club</h2>
+        <a class="lp-link" href="/partners">Tous nos partenaires</a>
       </div>
+      <ul class="lp-partner-row">
+        {partnerLogos.map((p) => (
+          <li>
+            {p.url ? (
+              <a class="lp-partner" href={p.url} target="_blank" rel="noopener noreferrer">
+                <Image src={p.image!} alt={p.name} width={240} loading="lazy" />
+              </a>
+            ) : (
+              <span class="lp-partner"><Image src={p.image!} alt={p.name} width={240} loading="lazy" /></span>
+            )}
+          </li>
+        ))}
+      </ul>
     </section>
   )}
 
   <section class="lp-close" aria-labelledby="lp-close-title">
     <h2 id="lp-close-title" class="lp-close-line">Le prochain lundi fera l'affaire.</h2>
-    <p class="lp-close-address">Salle Camelot, 9 rue de la Halle, 59000 Lille · 18h–22h</p>
-    <p class="lp-hero-actions">
-      <a class="lp-btn" href={`${HELLOASSO}/adhesions/adhesion-lille-metropole-chess-saison-2026-2027`} target="_blank" rel="noopener noreferrer">
-        Adhérer au club
-      </a>
-      <a class="lp-btn-quiet" href={HELLOASSO} target="_blank" rel="noopener noreferrer">La boutique</a>
-      <a class="lp-btn-quiet" href="/contact">Nous écrire</a>
+    <p class="lp-close-address">{venueShort} · {`${MONDAY.day} ${MONDAY.hours}`} · première séance gratuite</p>
+    <p class="lp-close-actions">
+      <a class="lp-btn" href="/inscription#essayer">Venir essayer gratuitement</a>
+      <a class="lp-link-inline" href={ADHESION} target="_blank" rel="noopener noreferrer">Déjà décidé&nbsp;? Adhérer sur HelloAsso<span class="sr-only"> (nouvel onglet)</span></a>
     </p>
   </section>
 </Layout>

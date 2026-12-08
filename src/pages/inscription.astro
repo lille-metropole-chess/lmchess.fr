@@ -1,51 +1,135 @@
 ---
-import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
-import fingerIcon from '../assets/img/icons/finger.png';
+import { VENUE, SESSIONS, ADHESION_URL as ADHESION, venueStreetLine } from '../lib/club';
+
+export const prerender = true;
+
+// What each licence opens. Text values, never colour alone.
+const licenceRows = [
+  { what: 'Les soirées, animations et auberges espagnoles du club', note: 'ainsi que ses tournois à variantes non homologués', a: 'Oui', b: 'Oui' },
+  { what: 'Les tournois rapides et blitz', note: 'parties de quelques minutes à une heure par joueur', a: 'Oui', b: 'Oui' },
+  { what: 'Les tournois en parties lentes', note: 'une partie peut durer plusieurs heures', a: 'Oui', b: 'La plupart, non' },
+  { what: 'Les championnats', a: 'Oui', b: 'Non' },
+  { what: 'Les compétitions par équipes (interclubs)', a: 'Oui', b: 'Non' },
+  { what: 'Un classement officiel national et international', note: 'le classement Elo, sur les tournois homologués', a: 'Oui', b: 'Non' },
+];
+
+const documents = [
+  { href: '/accueil/livret_accueil_LMC.pdf', label: "Livret d'accueil du club", size: 'PDF, 270 Ko' },
+  { href: '/accueil/manuel_jeu_echecs.pdf', label: "Manuel du jeu d'échecs", size: 'PDF, 4,4 Mo' },
+  { href: '/accueil/charte_competition_equipe.pdf', label: 'Charte des compétitions par équipes', size: 'PDF, 68 Ko' },
+];
 ---
 
-<Layout title="Inscription - Lille Métropole Chess">
-  <section class="teams-section">
-        <h2 class="teams-heading"> 
-            Adhésion du LMC pour la saison 2026-2027
-            <Image src={fingerIcon} alt="" width={20} height={20} />
-            <button type="button" class="teams-link-button" onclick="window.open('https://www.helloasso.com/associations/lille-metropole-chess/adhesions/adhesion-lille-metropole-chess-saison-2026-2027', '_blank')"> Ici</button>
-        </h2> 
-            
-        <h1>Les compétitions par équipes</h1>
-        <p class="teams-lead">
-            En France, la Fédération Française des Échecs (FFE) propose deux types de licences pour les joueurs : la <strong>licence A</strong> et la <strong>licence B</strong>.
-        </p>
+<Layout
+  title="Venir jouer · Lille Métropole Chess"
+  description="Comment rejoindre Lille Métropole Chess : une première séance gratuite le lundi soir, le choix entre licence A et licence B, puis l'adhésion en ligne."
+>
+  <article class="jn">
+    <header class="jn-head">
+      <h1 class="jn-title">Venir jouer au club</h1>
+      <p class="jn-lead">
+        Trois étapes, et la première ne coûte rien. Vous décidez de la suite
+        après avoir vu le club.
+      </p>
+    </header>
 
-        <div class="teams-block">
-            <h2 class="teams-heading">Licence A</h2>
-            <p>La licence A est la licence de compétition complète. Elle permet de :</p>
-            <ul>
-                <li>assister aux cours donnés par nos professeurs;</li>  
-                <li>participer à toutes les compétitions organisées ou homologuées par la FFE ;</li>
-                <li>jouer les tournois en parties lentes, rapides et blitz ;</li>
-                <li>participer aux compétitions par équipes ;</li>
-                <li>obtenir un classement national et international (Elo FIDE) lorsque le tournoi est homologué .</li>
-                
-            </ul>
-            <p>Cette licence est indispensable si vous souhaitez jouer régulièrement en compétition officielle.</p>
+    <ol class="jn-steps">
+      <li class="jn-step" id="essayer" aria-labelledby="step-1">
+        <span class="jn-step-num" aria-hidden="true">1</span>
+        <div class="jn-step-body">
+          <h2 id="step-1" class="jn-step-title">Venez essayer, c'est gratuit</h2>
+          <p>
+            Passez un lundi soir. On vous prête le matériel, on vous présente le club
+            et on vous trouve un adversaire à votre mesure. La première séance est
+            gratuite et sans engagement.
+          </p>
+          <dl class="jn-facts">
+            <div><dt>Quand</dt><dd>{SESSIONS.map((s, i) => <>{i > 0 && <br />}{`${s.day} ${s.hours}`}</>)}</dd></div>
+            <div><dt>Où</dt><dd>{VENUE.name}<br />{venueStreetLine}</dd></div>
+          </dl>
+          <p class="jn-aside">
+            Vous préférez prévenir de votre venue ou poser une question avant&nbsp;?
+            <a class="jn-link" href="/contact">Écrivez-nous</a>.
+          </p>
         </div>
+      </li>
 
-        <div class="teams-block">
-            <h2 class="teams-heading">Licence B</h2>
-            <p>La licence B est une licence plus orientée vers la pratique loisir et les compétitions rapides. Elle permet de 
-            participer aux tournois de parties rapides et de blitz autorisés par le règlement fédéral. </p>
-                    
-            <p>En revanche, elle ne permet pas de participer à toutes les compétitions, notamment aux championnats et à la plupart des tournois en parties lentes nécessitant une licence A.</p>
+      <li class="jn-step" aria-labelledby="step-2">
+        <span class="jn-step-num" aria-hidden="true">2</span>
+        <div class="jn-step-body">
+          <h2 id="step-2" class="jn-step-title">Choisissez votre licence</h2>
+          <p>
+            La licence est délivrée par la Fédération Française des Échecs. Il en existe
+            deux. <strong>Pour jouer au club et aux tournois rapides, la licence B suffit.</strong>
+            La licence A ouvre en plus toute la compétition officielle.
+          </p>
 
-            <p>Pour les tournois à variante d’échecs non homologués, les auberges espagnoles et autres animations conviviales organisées par le club, tous les membres du club, qu’ils soient licenciés A ou B sont les bienvenus ! </p>
+          <div class="jn-table-wrap">
+            <table class="jn-table">
+              <caption class="sr-only">Ce que permettent la licence A et la licence B</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Ce que la licence vous ouvre</th>
+                  <th scope="col" class="jn-col">Licence B<span class="jn-col-sub">loisir</span></th>
+                  <th scope="col" class="jn-col">Licence A<span class="jn-col-sub">compétition</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                {licenceRows.map((row) => (
+                  <tr>
+                    <th scope="row">
+                      {row.what}
+                      {row.note && <span class="jn-row-note">{row.note}</span>}
+                    </th>
+                    <td class={row.b === 'Oui' ? 'jn-yes' : 'jn-no'}>{row.b}</td>
+                    <td class={row.a === 'Oui' ? 'jn-yes' : 'jn-no'}>{row.a}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <p>La licence A donne aussi accès aux cours donnés par nos professeurs.</p>
+          <p class="jn-aside">
+            <strong>Vous changez d'avis en cours de saison&nbsp;?</strong> Une licence B
+            peut devenir une licence A en cours de saison&nbsp;: vous payez simplement la
+            différence de tarif.
+          </p>
         </div>
+      </li>
 
-        <div class="teams-block">
-            <h2 class="teams-heading">Peut-on changer de licence ?</h2>
-            <p>Oui. Si vous commencez la saison avec une licence B puis souhaitez participer à davantage de compétitions, vous pouvez la transformer en licence A en cours de saison en payant simplement la différence de tarif.</p>
+      <li class="jn-step" aria-labelledby="step-3">
+        <span class="jn-step-num" aria-hidden="true">3</span>
+        <div class="jn-step-body">
+          <h2 id="step-3" class="jn-step-title">Adhérez en ligne</h2>
+          <p>
+            L'adhésion pour la saison 2026-2027 se fait sur HelloAsso, la plateforme
+            de paiement des associations. Le tarif y est indiqué.
+          </p>
+          <p class="jn-action">
+            <a class="lp-btn" href={ADHESION} target="_blank" rel="noopener noreferrer">
+              Adhérer sur HelloAsso
+              <span class="sr-only">(ouvre un nouvel onglet)</span>
+            </a>
+          </p>
         </div>
+      </li>
+    </ol>
 
+    <section class="jn-docs" aria-labelledby="jn-docs-title">
+      <h2 id="jn-docs-title" class="jn-docs-title">À lire avant de venir, si vous voulez</h2>
+      <ul class="jn-docs-list">
+        {documents.map((doc) => (
+          <li>
+            <a class="jn-doc" href={doc.href}>
+              <span class="jn-doc-label">{doc.label}</span>
+              <span class="jn-doc-size">{doc.size}</span>
+              <svg class="lp-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" /></svg>
+            </a>
+          </li>
+        ))}
+      </ul>
     </section>
-
+  </article>
 </Layout>

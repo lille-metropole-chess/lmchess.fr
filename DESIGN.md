@@ -229,16 +229,18 @@ Le composant le plus dense du système et le seul justifiant sa propre grammaire
 - Colonnes typées : rang aligné à droite, en Ardoise Sourde, largeur 40px ; nom à 180px minimum ; scores centrés ; total centré et en 600 ; colonne tournoi plafonnée à 120px avec ellipse.
 
 ### Navigation
-- **En-tête :** collant en haut, fond blanc, filet inférieur 1px `rgba(0,0,0,.08)`, padding `18px 24px`. Marque à gauche en Roboto 700 `1.05rem`, liens à droite en Roboto 500.
-- **États :** liens en Encre, soulignés au survol. Aucune couleur d'état actif n'est implémentée aujourd'hui.
-- **Mobile (sous 900px) :** la barre de liens disparaît au profit d'un `details/summary` natif. Le déclencheur est un bouton bordé (`1px rgba(0,0,0,.12)`, rayon `8px`, padding `10px 14px`), le panneau s'ouvre à 8px sous lui, largeur minimale 200px, et porte le Calque flottant. Aucun JavaScript.
+- **En-tête :** collant en haut, fond blanc, filet inférieur 1px `rgba(0,0,0,.08)`, padding `14px 24px` (le logo de 56px porte la hauteur). La marque est un seul lien : logo (alt vide) + nom en Roboto 700 `1.05rem`. Un lien d'évitement « Aller au contenu » précède l'en-tête.
+- **Entrées :** une par besoin de public, dans cet ordre : Venir jouer · Le club · Tournois & résultats · Équipes · Blog · Contact. « Tournois & résultats » couvre `/events`, `/tournaments/*` et `/chess-tours/*`. La Boutique (HelloAsso) n'est pas dans la navigation principale : elle vit dans le pied de page, identique à toutes les tailles.
+- **États :** liens en Encre, Roboto 500, cible `10px 12px`. Survol : soulignement gris `rgba(0,0,0,.25)`. Page courante : `aria-current="page"`, graisse 700 et soulignement brique 2px (décalage 8px sur desktop, 6px dans le menu mobile). Le changement de graisse double la couleur, l'état n'est jamais porté par la seule couleur.
+- **Mobile (sous 1060px) :** six entrées plus la marque demandent environ 820px ; en dessous de 1060px, la barre de liens disparaît au profit d'un `details/summary` natif. Le déclencheur est un bouton bordé (`1px rgba(0,0,0,.12)`, rayon `8px`, padding `10px 14px`), le panneau s'ouvre à 8px sous lui, largeur minimale 240px, et porte le Calque flottant. Liens à `12px` de padding, survol en Voile Brique. Aucun JavaScript.
+- **Pied de page :** filet supérieur 1px `.08`. Trois colonnes dans la largeur du shell (une seule sous 760px) : nom du club et ancienneté ; liste de définitions Où / Quand (mêmes libellés en capitales que l'accueil) ; liens (première séance gratuite, nous écrire, partenaires, boutique et adhésion). Puis les logos institutionnels (4, en `object-fit: contain`, 90×56px, 64×40px sur mobile pour tenir sur une ligne) sous un filet `.06`, puis le crédit. L'adresse et les horaires viennent de `src/lib/club.ts`, source unique partagée avec l'accueil, `/inscription` et `/contact`.
 - **Fil d'Ariane :** lien brique, Roboto 600, `0.9rem`, non souligné au repos, souligné au survol.
 
 ### Avatars (conseil d'administration)
 Photo carrée (`aspect-ratio: 1/1`), recadrée en `object-fit: cover` avec `object-position: top` pour garder les visages, et arrondie à `26%`. Ce rayon en pourcentage, à mi-chemin du carré et du cercle, est le seul geste de forme réellement distinctif du système. Il incarne le principe « montrer des gens, pas des pièces » de PRODUCT.md.
 
 ### Page shell
-Largeur maximale `1100px` (`--max-width`), le seul token CSS déclaré du projet. Padding de page `48px 24px`. Les colonnes de prose se resserrent à 720 ou 760px selon la page. Points de rupture en usage : 900px (navigation), 800px (contact), 700px (colonnes et blocs éditoriaux), 600px (listes de définitions).
+Largeur maximale `1100px` (`--max-width`), le seul token CSS déclaré du projet. Padding de page `48px 24px`. Les colonnes de prose se resserrent à 720 ou 760px selon la page. Points de rupture en usage : 1060px (navigation), 800px (contact), 760px (pied de page), 700px (colonnes et blocs éditoriaux), 600px (listes de définitions).
 
 ### Motion
 Transitions de `.15s ease` sur les changements d'état (fond de bouton, bordure et fond de ligne), `0.2s ease` sur les cartes cliquables. Deux déplacements seulement, tous deux au survol : `translateY(-2px)` sur une carte, `translateX(4px)` sur une ligne navigable. Aucune animation d'entrée, aucune séquence au scroll, aucun rebond. Le respect de `prefers-reduced-motion` n'est pas implémenté aujourd'hui et doit l'être : c'est une exigence de PRODUCT.md.
